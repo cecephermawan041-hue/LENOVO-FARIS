@@ -265,6 +265,19 @@ function updateKnob() {
 
   stick.addEventListener("pointerup", releaseStick);
   stick.addEventListener("pointercancel", releaseStick);
+  const sprintButton = document.getElementById("sprint");
+
+sprintButton.addEventListener("pointerdown", () => {
+  sprinting = true;
+});
+
+sprintButton.addEventListener("pointerup", () => {
+  sprinting = false;
+});
+
+sprintButton.addEventListener("pointercancel", () => {
+  sprinting = false;
+});
 
   // TENDANG BOLA
   function kick(power) {
