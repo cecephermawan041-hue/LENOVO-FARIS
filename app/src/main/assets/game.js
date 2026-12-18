@@ -260,6 +260,7 @@ function updateKnob() {
   function releaseStick() {
     active = false;
     input = { x: 0, z: 0 };
+    updateKnob();
   }
 
   stick.addEventListener("pointerup", releaseStick);
