@@ -1,8 +1,8 @@
-<!
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LENOVO-FARIS</title>
 <link rel="stylesheet" href="style.css">
@@ -10,8 +10,20 @@
 </head>
 <body>
 
+<div id="loadingScreen">
+  <div class="loading-background"></div>
+  <div class="loading-content">
+    <h1>LENOVO<span>-FARIS</span></h1>
+    <p>ULTIMATE FOOTBALL EXPERIENCE</p>
+    <div class="loading-track">
+      <div id="loadingBar"></div>
+    </div>
+    <h2 id="loadingPercent">1%</h2>
+    <p>LOADING GAME...</p>
+  </div>
+</div>
+
 <div id="mainMenu">
-  <div class="menu-bg"></div>
   <div class="menu-content">
     <h1>LENOVO<span>-FARIS</span></h1>
     <p>ULTIMATE FOOTBALL EXPERIENCE</p>
@@ -30,8 +42,9 @@
 
 <div id="hud">
   <b>LENOVO FARIS</b>
-  <span id="status">OFFLINE DEMO</span>
+  <span id="status">OFFLINE TRAINING</span>
   <span id="score">0 - 0</span>
+  <button id="backButton">KEMBALI</button>
 </div>
 
 <div id="game"></div>
@@ -47,14 +60,40 @@
 
 <script src="game.js"></script>
 <script>
+const loading = document.getElementById("loadingScreen");
 const menu = document.getElementById("mainMenu");
 const hud = document.getElementById("hud");
 const controls = document.getElementById("controls");
 const game = document.getElementById("game");
-const menuStatus = document.getElementById("menuStatus");
+const percent = document.getElementById("loadingPercent");
+const bar = document.getElementById("loadingBar");
+
+let progress = 1;
+
+const timer = setInterval(() => {
+  progress += 1;
+  if (progress > 100) progress = 100;
+
+  percent.textContent = progress + "%";
+  bar.style.width = progress + "%";
+
+  if (progress === 100) {
+    clearInterval(timer);
+    setTimeout(() => {
+      loading.style.display = "none";
+      menu.style.display = "flex";
+    }, 600);
+  }
+}, 45);
+
+function showMenu() {
+  menu.style.display = "flex";
+  hud.style.display = "none";
+  controls.style.display = "none";
+  game.style.display = "none";
+}
 
 function startMatch(mode) {
-  menuStatus.textContent = "MODE: " + mode;
   menu.style.display = "none";
   hud.style.display = "flex";
   controls.style.display = "flex";
@@ -69,9 +108,9 @@ document.querySelectorAll("[data-mode]").forEach(button => {
   button.onclick = () => startMatch(button.dataset.mode);
 });
 
-hud.style.display = "none";
-controls.style.display = "none";
-game.style.display = "none";
+document.getElementById("backButton").onclick = showMenu;
+
+showMenu();
 </script>
 
 </body>
