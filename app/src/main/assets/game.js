@@ -209,7 +209,18 @@
 
   let ballVelocity = new THREE.Vector3();
   let input = { x: 0, z: 0 };
+  let sprinting = false;
+
+const knob = document.getElementById("stickKnob");
+
+function updateKnob() {
+  if (!knob) return;
+
+  knob.style.transform =
+    `translate(${input.x * 30}px, ${input.z * 30}px)`;
+                                    }
   let goals = [0, 0];
+
 
   let phase = "waiting";
   let phaseTime = 0;
