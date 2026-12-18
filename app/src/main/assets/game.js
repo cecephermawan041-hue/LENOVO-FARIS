@@ -245,7 +245,8 @@ function updateKnob() {
     input.x = THREE.MathUtils.clamp(
       (e.clientX - r.left - r.width / 2) / (r.width / 2),
       -1, 1
-    );
+    ):
+    updateKnob();
     input.z = THREE.MathUtils.clamp(
       (e.clientY - r.top - r.height / 2) / (r.height / 2),
       -1, 1
