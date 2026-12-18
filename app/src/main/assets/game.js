@@ -316,6 +316,25 @@ document.getElementById("lob").onclick = () => {
       }
     });
   };
+  document.getElementById("press").onclick = () => {
+  if (phase !== "playing") return;
+
+  redTeam.forEach(p => {
+    if (p.group.position.distanceTo(player.group.position) < 5) {
+      p.group.position.z += 0.8;
+    }
+  });
+};
+
+document.getElementById("slide").onclick = () => {
+  if (phase !== "playing") return;
+
+  redTeam.forEach(p => {
+    if (p.group.position.distanceTo(player.group.position) < 3) {
+      p.group.position.z += 1.5;
+    }
+  });
+};
 
   // ADEGAN MASUK LAPANGAN
   function beginEntrance() {
