@@ -1,3 +1,4 @@
+
 * {
   box-sizing: border-box;
 }
@@ -10,28 +11,83 @@ body {
   overflow: hidden;
 }
 
-#game {
+#loadingScreen {
   position: fixed;
   inset: 0;
-  display: none;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #061b12 url("https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1600") center/cover no-repeat;
 }
 
-canvas {
-  display: block;
+#loadingScreen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #020b08 5%, #020b08aa 55%, #020b0877);
+}
+
+.loading-content {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  max-width: 500px;
+}
+
+.loading-content h1,
+.menu-content h1 {
+  font-size: clamp(30px, 7vw, 52px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 12px #000;
+}
+
+.loading-content h1 span,
+.menu-content h1 span {
+  color: #65e99a;
+}
+
+.loading-content p {
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.loading-track {
+  width: 100%;
+  height: 12px;
+  margin-top: 35px;
+  border: 1px solid white;
+  border-radius: 20px;
+  background: #ffffff44;
+  overflow: hidden;
+}
+
+#loadingBar {
+  width: 1%;
+  height: 100%;
+  background: linear-gradient(90deg, #1da85b, #a4ffbe);
+  transition: width .08s linear;
+}
+
+#loadingPercent {
+  font-size: 30px;
+  margin: 12px;
 }
 
 #mainMenu {
   position: fixed;
   inset: 0;
   z-index: 10;
+  display: none;
+  align-items: center;
+  justify-content: center;
   overflow-y: auto;
+  padding: 18px;
   background:
     radial-gradient(circle at 50% 30%, #267a45, transparent 55%),
     linear-gradient(135deg, #061b12, #102d20 55%, #020b08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
 }
 
 .menu-content {
@@ -40,50 +96,29 @@ canvas {
   text-align: center;
 }
 
-.menu-content h1 {
-  font-size: clamp(30px, 7vw, 52px);
-  margin: 0;
-  font-weight: 900;
-  letter-spacing: 2px;
-  text-shadow: 0 4px 12px #000;
-}
-
-.menu-content h1 span {
-  color: #65e99a;
-}
-
 .menu-content p {
   color: #c5e9d2;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   font-size: 11px;
 }
 
 #mainMenu button {
   display: block;
   width: 100%;
-  height: auto;
   min-height: 44px;
+  height: auto;
   margin: 8px 0;
+  padding: 12px;
   border: 1px solid #70e99e;
   border-radius: 9px;
   background: linear-gradient(90deg, #12683b, #219653);
   color: white;
-  font-size: 13px;
   font-weight: bold;
-  padding: 12px;
-}
-
-#mainMenu button:active {
-  background: #37b96d;
-  transform: scale(0.98);
 }
 
 #mainMenu #startGame {
   background: linear-gradient(90deg, #d6a52a, #f3d36b);
   color: #102016;
-  border: none;
-  font-size: 15px;
-  margin: 18px 0;
 }
 
 .menu-list {
@@ -96,8 +131,14 @@ canvas {
   margin: 0 !important;
 }
 
-#menuStatus {
-  margin-top: 15px;
+#game {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+
+canvas {
+  display: block;
 }
 
 #hud {
@@ -108,8 +149,18 @@ canvas {
   right: 12px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   text-shadow: 0 2px 4px #000;
   font-size: 14px;
+}
+
+#backButton {
+  background: #a32222;
+  color: white;
+  border: 1px solid white;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-weight: bold;
 }
 
 #controls {
@@ -151,21 +202,12 @@ canvas {
 }
 
 @media (max-height: 450px) {
-  #mainMenu {
-    padding: 8px;
-  }
-
+  .loading-content h1,
   .menu-content h1 {
     font-size: 28px;
   }
 
-  .menu-content p {
-    margin: 5px;
+  #mainMenu {
+    padding: 8px;
   }
-
-  #mainMenu button {
-    min-height: 34px;
-    padding: 7px;
-    margin: 5px 0;
-  }
-  }
+}
