@@ -1,37 +1,15 @@
-<div id="controls">
-  <div id="leftControls">
-    <div id="stick">
-      <div id="stickKnob"></div>
-    </div>
-    <button id="sprint">SPRINT</button>
-  </div>
-
-  <div id="attackControls">
-    <button id="through">THROUGH</button>
-    <button id="lob">LOB</button>
-    <button id="pass">PASS</button>
-    <button id="shoot">SHOOT</button>
-  </div>
-
-  <div id="defenseControls" style="display:none">
-    <button id="switch">SWITCH</button>
-    <button id="matchup">MATCH UP</button>
-    <button id="tackle">TACKLE</button>
-    <button id="press">PRESS</button>
-    <button id="slide">SLIDE</button>
-  </div>
-</div>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#071525">
   <title>LENOVO-FARIS</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- LOADING SCREEN -->
   <div id="loadingScreen">
     <div class="loading-content">
       <h1>LENOVO-<span>FARIS</span></h1>
@@ -44,10 +22,11 @@
     </div>
   </div>
 
+  <!-- MAIN MENU -->
   <div id="mainMenu">
     <div class="menu-content">
       <h1>LENOVO-<span>FARIS</span></h1>
-      <p>WELCOME TO FOOTBALL GAME</p>
+      <p>FOOTBALL MOBILE</p>
 
       <button id="startGame">FRIENDLY MATCH</button>
       <button disabled>MANAGER CAREER - SEGERA</button>
@@ -57,6 +36,7 @@
     </div>
   </div>
 
+  <!-- GAME AREA -->
   <div id="game">
     <div id="hud">
       <span id="status">MENYIAPKAN PERTANDINGAN</span>
@@ -65,7 +45,9 @@
     </div>
   </div>
 
-  <div id="controls">
+  <!-- GAME CONTROLS -->
+  <div id="controls" style="display:none">
+
     <div id="leftControls">
       <div id="stick">
         <div id="stickKnob"></div>
@@ -87,50 +69,53 @@
       <button id="press">PRESS</button>
       <button id="slide">SLIDE</button>
     </div>
+
   </div>
 
+  <!-- THREE.JS -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
+  <!-- MENU SYSTEM -->
   <script>
-    const loadingScreen = document.getElementById("loadingScreen");
-    const loadingBar = document.getElementById("loadingBar");
-    const loadingPercent = document.getElementById("loadingPercent");
-    const mainMenu = document.getElementById("mainMenu");
-    const game = document.getElementById("game");
-    const controls = document.getElementById("controls");
+    (() => {
+      const loadingScreen = document.getElementById("loadingScreen");
+      const loadingBar = document.getElementById("loadingBar");
+      const loadingPercent = document.getElementById("loadingPercent");
+      const mainMenu = document.getElementById("mainMenu");
+      const game = document.getElementById("game");
+      const controls = document.getElementById("controls");
 
-    controls.style.display = "none";
+      let progress = 0;
 
-    let progress = 0;
+      const loadingTimer = setInterval(() => {
+        progress = Math.min(progress + 2, 100);
 
-    const loadingTimer = setInterval(() => {
-      progress += 2;
-      if (progress > 100) progress = 100;
+        loadingBar.style.width = progress + "%";
+        loadingPercent.textContent = progress + "%";
 
-      loadingBar.style.width = progress + "%";
-      loadingPercent.textContent = progress + "%";
+        if (progress >= 100) {
+          clearInterval(loadingTimer);
+          loadingScreen.style.display = "none";
+          mainMenu.style.display = "flex";
+        }
+      }, 50);
 
-      if (progress >= 100) {
-        clearInterval(loadingTimer);
-        loadingScreen.style.display = "none";
+      document.getElementById("startGame").addEventListener("click", () => {
+        mainMenu.style.display = "none";
+        game.style.display = "block";
+        controls.style.display = "flex";
+      });
+
+      document.getElementById("backButton").addEventListener("click", () => {
+        game.style.display = "none";
+        controls.style.display = "none";
         mainMenu.style.display = "flex";
-      }
-    }, 50);
-
-    document.getElementById("startGame").addEventListener("click", () => {
-      mainMenu.style.display = "none";
-      game.style.display = "block";
-      controls.style.display = "flex";
-    });
-
-    document.getElementById("backButton").addEventListener("click", () => {
-      game.style.display = "none";
-      controls.style.display = "none";
-      mainMenu.style.display = "flex";
-    });
+      });
+    })();
   </script>
 
+  <!-- GAME ENGINE -->
   <script src="game.js"></script>
+
 </body>
 </html>
-
