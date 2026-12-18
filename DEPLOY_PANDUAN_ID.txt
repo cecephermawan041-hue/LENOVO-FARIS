@@ -1,0 +1,25 @@
+PANDUAN LENOVO FARIS ALPHA 1.4
+
+UPLOAD GITHUB VIA CHROME HP:
+1. Ekstrak ZIP ini di HP.
+2. Buat repository GitHub bernama LENOVO-FARIS.
+3. Upload isi folder project. Pastikan folder .github ikut terunggah.
+4. Commit ke branch main.
+
+BUILD APK:
+1. Buka tab Actions di repository.
+2. Pilih Build Android APK.
+3. Tekan Run workflow (atau workflow berjalan setelah push).
+4. Setelah selesai, buka run yang sukses dan unduh artifact LENOVO-FARIS-debug.
+5. Ekstrak artifact ZIP untuk mendapatkan app-debug.apk.
+
+SERVER:
+1. Deploy repository melalui Render Blueprint menggunakan render.yaml.
+2. Setelah service aktif, cek https://NAMA-SERVICE.onrender.com/health.
+3. Ubah SERVER_URL di app/src/main/assets/game.js menjadi wss://NAMA-SERVICE.onrender.com.
+4. Commit perubahan dan jalankan build APK lagi.
+
+CATATAN:
+Ini prototipe awal. Server belum dikeraskan untuk produksi dan belum diuji beban.
+Render plan Starter mungkin berbayar. Periksa harga dan konfirmasi sebelum deploy.
+APK debug bukan APK Play Store dan belum diuji pada perangkat fisik.

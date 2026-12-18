@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: lenovo-faris-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
