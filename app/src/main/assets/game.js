@@ -358,8 +358,10 @@ sprintButton.addEventListener("pointercancel", () => {
   }
 
   function updateGameplay(dt) {
-    player.group.position.x += input.x * 6 * dt;
-    player.group.position.z += input.z * 6 * dt;
+    const speed = sprinting ? 10 : 6;
+
+player.group.position.x += input.x * speed * dt;
+player.group.position.z += input.z * speed * dt;
 
     player.group.position.x = THREE.MathUtils.clamp(
       player.group.position.x, -8.5, 8.5
