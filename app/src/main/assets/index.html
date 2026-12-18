@@ -1,118 +1,23 @@
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LENOVO-FARIS</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-</head>
-<body>
-
-<div id="loadingScreen">
-  <div class="loading-background"></div>
-  <div class="loading-content">
-    <h1>LENOVO<span>-FARIS</span></h1>
-    <p>ULTIMATE FOOTBALL EXPERIENCE</p>
-    <div class="loading-track">
-      <div id="loadingBar"></div>
-    </div>
-    <h2 id="loadingPercent">1%</h2>
-    <p>LOADING GAME...</p>
-  </div>
-</div>
-
-<div id="mainMenu">
-  <div class="menu-content">
-    <h1>LENOVO<span>-FARIS</span></h1>
-    <p>ULTIMATE FOOTBALL EXPERIENCE</p>
-    <button id="startGame">MULAI PERMAINAN</button>
-    <div class="menu-list">
-      <button data-mode="Friendly Match">FRIENDLY MATCH</button>
-      <button data-mode="Player Career">PLAYER CAREER</button>
-      <button data-mode="Manager Career">MANAGER CAREER</button>
-      <button data-mode="UEFA Champions League">UEFA CHAMPIONS LEAGUE</button>
-      <button data-mode="World Cup">WORLD CUP</button>
-      <button data-mode="Other Competitions">KOMPETISI LAINNYA</button>
-    </div>
-    <p id="menuStatus">PILIH MODE PERMAINAN</p>
-  </div>
-</div>
-
-<div id="hud">
-  <b>LENOVO FARIS</b>
-  <span id="status">OFFLINE TRAINING</span>
-  <span id="score">0 - 0</span>
-  <button id="backButton">KEMBALI</button>
-</div>
-
-<div id="game"></div>
-
 <div id="controls">
-  <div id="stick">JOYSTICK</div>
-  <div>
+  <div id="leftControls">
+    <div id="stick">
+      <div id="stickKnob"></div>
+    </div>
+    <button id="sprint">SPRINT</button>
+  </div>
+
+  <div id="attackControls">
+    <button id="through">THROUGH</button>
+    <button id="lob">LOB</button>
     <button id="pass">PASS</button>
     <button id="shoot">SHOOT</button>
+  </div>
+
+  <div id="defenseControls" style="display:none">
+    <button id="switch">SWITCH</button>
+    <button id="matchup">MATCH UP</button>
     <button id="tackle">TACKLE</button>
+    <button id="press">PRESS</button>
+    <button id="slide">SLIDE</button>
   </div>
 </div>
-
-<script src="game.js"></script>
-<script>
-const loading = document.getElementById("loadingScreen");
-const menu = document.getElementById("mainMenu");
-const hud = document.getElementById("hud");
-const controls = document.getElementById("controls");
-const game = document.getElementById("game");
-const percent = document.getElementById("loadingPercent");
-const bar = document.getElementById("loadingBar");
-
-let progress = 1;
-
-const timer = setInterval(() => {
-  progress += 1;
-  if (progress > 100) progress = 100;
-
-  percent.textContent = progress + "%";
-  bar.style.width = progress + "%";
-
-  if (progress === 100) {
-    clearInterval(timer);
-    setTimeout(() => {
-      loading.style.display = "none";
-      menu.style.display = "flex";
-    }, 600);
-  }
-}, 45);
-
-function showMenu() {
-  menu.style.display = "flex";
-  hud.style.display = "none";
-  controls.style.display = "none";
-  game.style.display = "none";
-}
-
-function startMatch(mode) {
-  menu.style.display = "none";
-  hud.style.display = "flex";
-  controls.style.display = "flex";
-  game.style.display = "block";
-  document.getElementById("status").textContent = mode.toUpperCase();
-}
-
-document.getElementById("startGame").onclick = () =>
-  startMatch("Friendly Match");
-
-document.querySelectorAll("[data-mode]").forEach(button => {
-  button.onclick = () => startMatch(button.dataset.mode);
-});
-
-document.getElementById("backButton").onclick = showMenu;
-
-showMenu();
-</script>
-
-</body>
-  </html>
-  
