@@ -335,6 +335,64 @@ document.getElementById("slide").onclick = () => {
     }
   });
 };
+  document.getElementById("switch").onclick = () => {
+  if (phase !== "playing") return;
+
+  let nearest = blueTeam[0];
+  let distance = Infinity;
+
+  blueTeam.forEach(p => {
+    const d = p.group.position.distanceTo(ball.position);
+
+    if (d < distance) {
+      distance = d;
+      nearest = p;
+    }
+  });
+
+  player = nearest;
+  status.textContent = "PEMAIN BERHASIL DIGANTI";
+};
+
+document.getElementById("matchup").onclick = () => {
+  if (phase !== "playing") return;
+
+  status.textContent = "MODE MATCH UP AKTIF";
+};
+
+  blueTeam.forEach(p => {
+    if (p.group.position.distanceTo(ball.position) < distance) {
+      distance = p.group.position.distanceTo(ball.position);
+      nearest = p;
+    }
+  });
+
+  player = nearest;
+  status.textContent = "PEMAIN BERHASIL DIGANTI";
+};
+
+document.getElementById("matchup").onclick = () => {
+  if (phase !== "playing") return;
+
+  status.textContent = "MODE MATCH UP AKTIF";
+};
+
+  blueTeam.forEach(p => {
+    if (p.group.position.distanceTo(ball.position) < distance) {
+      distance = p.group.position.distanceTo(ball.position);
+      nearest = p;
+    }
+  });
+
+  player = nearest;
+  status.textContent = "PEMAIN BERHASIL DIGANTI";
+};
+
+document.getElementById("matchup").onclick = () => {
+  if (phase !== "playing") return;
+
+  status.textContent = "MODE MATCH UP AKTIF";
+};
 
   // ADEGAN MASUK LAPANGAN
   function beginEntrance() {
