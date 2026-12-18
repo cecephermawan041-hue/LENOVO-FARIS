@@ -209,5 +209,109 @@ canvas {
 
   #mainMenu {
     padding: 8px;
-  }
+  } 
 }
+/* EFOOTBALL STYLE CONTROLS */
+#controls {
+  position: fixed;
+  z-index: 5;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  pointer-events: none;
+}
+
+#controls > * {
+  pointer-events: auto;
+}
+
+#leftControls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#stick {
+  width: 115px;
+  height: 115px;
+  border: 2px solid #ffffff99;
+  border-radius: 50%;
+  background: #ffffff22;
+  display: grid;
+  place-items: center;
+}
+
+#stickKnob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffffaa;
+  border: 2px solid white;
+}
+
+#attackControls,
+#defenseControls {
+  position: relative;
+  width: 210px;
+  height: 175px;
+}
+
+#controls button {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #126bcecc;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px black;
+}
+
+#shoot, #tackle {
+  width: 78px !important;
+  height: 78px !important;
+  background: #d52d2dcc !important;
+}
+
+#pass, #press {
+  right: 75px;
+  bottom: 5px;
+}
+
+#shoot, #tackle {
+  right: 0;
+  bottom: 45px;
+}
+
+#through, #switch {
+  right: 75px;
+  top: 0;
+}
+
+#lob, #matchup {
+  right: 0;
+  top: 0;
+}
+
+#sprint {
+  position: static !important;
+  background: #d28b19dd !important;
+}
+
+#slide {
+  left: 0;
+  bottom: 5px;
+  background: #d28b19dd !important;
+}
+
+@media (orientation: portrait) {
+  #controls {
+    transform: scale(.82);
+    transform-origin: bottom center;
+  }
+  }
