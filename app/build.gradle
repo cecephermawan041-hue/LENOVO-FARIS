@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.lenovofaris.game'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.lenovofaris.game'
+        minSdk 28
+        targetSdk 35
+        versionCode 14
+        versionName '1.4-alpha'
+    }
+}
