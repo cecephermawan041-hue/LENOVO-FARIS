@@ -114,7 +114,7 @@
   new THREE.CylinderGeometry(0.35, 0.35, 1.25, 12),
   shirt
 );
-    );
+  
     body.position.y = 1.05;
     group.add(body);
 
