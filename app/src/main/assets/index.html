@@ -1,7 +1,78 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LENOVO FARIS</title><link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script></head>
-<body><div id="hud"><b>LENOVO FARIS</b><span id="status">OFFLINE DEMO</span><span id="score">0 - 0</span></div>
-<div id="game"></div><div id="controls"><div id="stick">JOYSTICK</div><div><button id="pass">PASS</button><button id="shoot">SHOOT</button><button id="tackle">TACKLE</button></div></div>
-<script src="game.js"></script></body></html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LENOVO-FARIS</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+
+<div id="mainMenu">
+  <div class="menu-bg"></div>
+  <div class="menu-content">
+    <h1>LENOVO<span>-FARIS</span></h1>
+    <p>ULTIMATE FOOTBALL EXPERIENCE</p>
+    <button id="startGame">MULAI PERMAINAN</button>
+    <div class="menu-list">
+      <button data-mode="Friendly Match">FRIENDLY MATCH</button>
+      <button data-mode="Player Career">PLAYER CAREER</button>
+      <button data-mode="Manager Career">MANAGER CAREER</button>
+      <button data-mode="UEFA Champions League">UEFA CHAMPIONS LEAGUE</button>
+      <button data-mode="World Cup">WORLD CUP</button>
+      <button data-mode="Other Competitions">KOMPETISI LAINNYA</button>
+    </div>
+    <p id="menuStatus">PILIH MODE PERMAINAN</p>
+  </div>
+</div>
+
+<div id="hud">
+  <b>LENOVO FARIS</b>
+  <span id="status">OFFLINE DEMO</span>
+  <span id="score">0 - 0</span>
+</div>
+
+<div id="game"></div>
+
+<div id="controls">
+  <div id="stick">JOYSTICK</div>
+  <div>
+    <button id="pass">PASS</button>
+    <button id="shoot">SHOOT</button>
+    <button id="tackle">TACKLE</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+<script>
+const menu = document.getElementById("mainMenu");
+const hud = document.getElementById("hud");
+const controls = document.getElementById("controls");
+const game = document.getElementById("game");
+const menuStatus = document.getElementById("menuStatus");
+
+function startMatch(mode) {
+  menuStatus.textContent = "MODE: " + mode;
+  menu.style.display = "none";
+  hud.style.display = "flex";
+  controls.style.display = "flex";
+  game.style.display = "block";
+  document.getElementById("status").textContent = mode.toUpperCase();
+}
+
+document.getElementById("startGame").onclick = () =>
+  startMatch("Friendly Match");
+
+document.querySelectorAll("[data-mode]").forEach(button => {
+  button.onclick = () => startMatch(button.dataset.mode);
+});
+
+hud.style.display = "none";
+controls.style.display = "none";
+game.style.display = "none";
+</script>
+
+</body>
+  </html>
+  
