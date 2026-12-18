@@ -294,6 +294,18 @@ sprintButton.addEventListener("pointercancel", () => {
 
   document.getElementById("shoot").onclick = () => kick(12);
   document.getElementById("pass").onclick = () => kick(6);
+  document.getElementById("through").onclick = () => kick(9);
+document.getElementById("lob").onclick = () => {
+  if (phase !== "playing") return;
+
+  if (player.group.position.distanceTo(ball.position) < 2.5) {
+    ballVelocity.set(
+      (ball.position.x - player.group.position.x) * 1.2,
+      5,
+      -8
+    );
+  }
+};
 
   document.getElementById("tackle").onclick = () => {
     if (phase !== "playing") return;
