@@ -1,121 +1,658 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#071525">
-  <title>LENOVO-FARIS</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LENOVO FARIS 3D FOOTBALL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial;touch-action:none}
+canvas{display:block}
+#hud{
+ position:fixed;top:8px;left:50%;transform:translateX(-50%);
+ width:94%;max-width:480px;z-index:5;color:white;text-align:center;
+ text-shadow:1px 2px 4px #000;pointer-events:none
+}
+#score{font-size:20px;font-weight:bold}
+#timer{font-size:17px;font-weight:bold;margin-top:3px}
+#status{font-size:12px;margin-top:4px;min-height:16px}
+#staminaBox{
+ position:fixed;top:83px;left:50%;transform:translateX(-50%);
+ width:130px;height:9px;background:#222;border:1px solid white;
+ border-radius:8px;z-index:5;overflow:hidden
+}
+#stamina{width:100%;height:100%;background:#36e36a}
+#joystick{
+ position:fixed;left:14px;bottom:14px;width:92px;height:92px;
+ border-radius:50%;border:2px solid #ffffff70;
+ background:#ffffff20;z-index:10;touch-action:none
+}
+#stick{
+ position:absolute;left:26px;top:26px;width:36px;height:36px;
+ border-radius:50%;background:#ffffffb5;border:1px solid white
+}
+#buttons{
+ position:fixed;right:10px;bottom:12px;z-index:10;
+ display:grid;grid-template-columns:repeat(2,54px);gap:7px
+}
+button{
+ width:54px;height:54px;border-radius:50%;border:2px solid #fff;
+ color:white;font-size:10px;font-weight:bold;touch-action:none;
+ background:#1565c0dd
+}
+#shoot{background:#d32f2fdd}
+#pass{background:#00897bdd}
+#sprint{background:#ef6c00dd}
+#tackle{background:#b71c1cdd}
+#change{background:#673ab7dd}
+#overlay{
+ display:none;position:fixed;inset:0;z-index:20;
+ background:#000b;color:white;align-items:center;
+ justify-content:center;text-align:center
+}
+#panel{background:#172535;border:2px solid #fff;border-radius:16px;padding:25px;width:85%;max-width:340px}
+#panel h1{font-size:26px;margin:5px}
+#panel button{width:120px;height:45px;border-radius:12px;margin-top:15px}
+#requestLabel{
+ position:fixed;top:112px;left:50%;transform:translateX(-50%);
+ color:#fff;font-weight:bold;font-size:12px;text-shadow:1px 2px 4px #000;
+ z-index:5;pointer-events:none
+}
+</style>
 </head>
 <body>
 
-  <!-- LOADING SCREEN -->
-  <div id="loadingScreen">
-    <div class="loading-content">
-      <h1>LENOVO-<span>FARIS</span></h1>
-      <p>FOOTBALL MOBILE</p>
-      <div class="loading-track">
-        <div id="loadingBar"></div>
-      </div>
-      <div id="loadingPercent">0%</div>
-      <p>LOADING GAME...</p>
-    </div>
-  </div>
+<div id="hud">
+ <div id="score">LENOVO FARIS ⚽ 0 - 0</div>
+ <div id="timer">02:00</div>
+ <div id="status">Pertandingan siap dimulai</div>
+</div>
+<div id="staminaBox"><div id="stamina"></div></div>
+<div id="requestLabel"></div>
 
-  <!-- MAIN MENU -->
-  <div id="mainMenu">
-    <div class="menu-content">
-      <h1>LENOVO-<span>FARIS</span></h1>
-      <p>FOOTBALL MOBILE</p>
+<div id="joystick"><div id="stick"></div></div>
 
-      <button id="startGame">FRIENDLY MATCH</button>
-      <button disabled>MANAGER CAREER - SEGERA</button>
-      <button disabled>PLAYER CAREER - SEGERA</button>
-      <button disabled>UEFA CHAMPIONS LEAGUE - SEGERA</button>
-      <button disabled>WORLD CUP - SEGERA</button>
-    </div>
-  </div>
+<div id="buttons">
+ <button id="sprint">SPRINT</button>
+ <button id="change">GANTI</button>
+ <button id="pass">PASS</button>
+ <button id="shoot">SHOOT</button>
+ <button id="tackle">TACKLE</button>
+</div>
 
-  <!-- GAME AREA -->
-  <div id="game">
-    <div id="hud">
-      <span id="status">MENYIAPKAN PERTANDINGAN</span>
-      <strong id="score">0 - 0</strong>
-      <button id="backButton">KEMBALI</button>
-    </div>
-  </div>
+<div id="overlay">
+ <div id="panel">
+  <h1 id="resultTitle">PERTANDINGAN SELESAI</h1>
+  <p id="resultScore"></p>
+  <button id="restart">MAIN LAGI</button>
+ </div>
+</div>
 
-  <!-- GAME CONTROLS -->
-  <div id="controls" style="display:none">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+"use strict";
 
-    <div id="leftControls">
-      <div id="stick">
-        <div id="stickKnob"></div>
-      </div>
-      <button id="sprint">SPRINT</button>
-    </div>
+// =====================================================
+// PENGATURAN DASAR
+// =====================================================
+const FIELD_W=24;
+const FIELD_L=38;
+const HALF_W=FIELD_W/2;
+const HALF_L=FIELD_L/2;
+const MATCH_TIME=120;
 
-    <div id="attackControls">
-      <button id="through">THROUGH</button>
-      <button id="lob">LOB</button>
-      <button id="pass">PASS</button>
-      <button id="shoot">SHOOT</button>
-    </div>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83b8d8);
+scene.fog=new THREE.Fog(0x83b8d8,75,130);
 
-    <div id="defenseControls" style="display:none">
-      <button id="switch">SWITCH</button>
-      <button id="matchup">MATCH UP</button>
-      <button id="tackle">TACKLE</button>
-      <button id="press">PRESS</button>
-      <button id="slide">SLIDE</button>
-    </div>
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);
+camera.position.set(0,32,22);
+camera.lookAt(0,0,0);
 
-  </div>
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
 
-  <!-- THREE.JS -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+scene.add(new THREE.HemisphereLight(0xffffff,0x425b40,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-12,28,15);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
 
-  <!-- MENU SYSTEM -->
-  <script>
-    (() => {
-      const loadingScreen = document.getElementById("loadingScreen");
-      const loadingBar = document.getElementById("loadingBar");
-      const loadingPercent = document.getElementById("loadingPercent");
-      const mainMenu = document.getElementById("mainMenu");
-      const game = document.getElementById("game");
-      const controls = document.getElementById("controls");
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const white=mat(0xffffff),black=mat(0x111111);
+const skin=mat(0xd99a70),hair=mat(0x24160e);
 
-      let progress = 0;
+function box(parent,w,h,d,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;
+ parent.add(o);return o;
+}
+function sphere(parent,r,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);
+ o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
+function cylinder(parent,r1,r2,h,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),m);
+ o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-      const loadingTimer = setInterval(() => {
-        progress = Math.min(progress + 2, 100);
+// =====================================================
+// STADION - TRIBUN DI LUAR AREA KAMERA LAPANGAN
+// =====================================================
+box(scene,44,1.5,60,mat(0x343b48),0,-1.2,0);
 
-        loadingBar.style.width = progress + "%";
-        loadingPercent.textContent = progress + "%";
+function stand(x,z,w,d,rot){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ for(let i=0;i<7;i++){
+  box(g,w,.55,d,mat(i%2?0x243f65:0x344e76),0,i*.65,0);
+ }
+ box(g,w+1,.3,d+1,mat(0x17283c),0,5,0);
+}
+stand(0,-25,35,8,0);
+stand(0,25,35,8,Math.PI);
+stand(-18,0,8,42,Math.PI/2);
+stand(18,0,8,42,-Math.PI/2);
 
-        if (progress >= 100) {
-          clearInterval(loadingTimer);
-          loadingScreen.style.display = "none";
-          mainMenu.style.display = "flex";
-        }
-      }, 50);
+// Penonton 3D
+const audienceColors=[0xff3333,0xffffff,0x2878e8,0xffd12a,0x20aa70,0x222222];
+for(let side=0;side<4;side++){
+ for(let row=0;row<7;row++){
+  for(let i=0;i<27;i++){
+   let x,z;
+   if(side<2){
+    x=-15+i*1.15;
+    z=side===0?-26-row*.55:26+row*.55;
+   }else{
+    z=-18+i*1.35;
+    x=side===2?-19-row*.55:19+row*.55;
+   }
+   const color=audienceColors[(i*7+row*3+side)%audienceColors.length];
+   const person=new THREE.Group();
+   sphere(person,.17,mat(color),0,.83,0);
+   cylinder(person,.14,.17,.5,mat(color),0,.42,0);
+   person.position.set(x,1,z);
+   scene.add(person);
+  }
+ }
+}
 
-      document.getElementById("startGame").addEventListener("click", () => {
-        mainMenu.style.display = "none";
-        game.style.display = "block";
-        controls.style.display = "flex";
-      });
+// Lampu stadion
+for(const x of [-20,20]){
+ for(const z of [-22,22]){
+  cylinder(scene,.15,.22,12,mat(0x777777),x,6,z);
+  box(scene,2,.5,.5,white,x,12,z);
+ }
+}
 
-      document.getElementById("backButton").addEventListener("click", () => {
-        game.style.display = "none";
-        controls.style.display = "none";
-        mainMenu.style.display = "flex";
-      });
-    })();
-  </script>
+// =====================================================
+// LAPANGAN
+// =====================================================
+const field=new THREE.Mesh(
+ new THREE.PlaneGeometry(FIELD_W,FIELD_L),mat(0x218238)
+);
+field.rotation.x=-Math.PI/2;
+field.receiveShadow=true;
+scene.add(field);
 
-  <!-- GAME ENGINE -->
-  <script src="game.js"></script>
+for(let i=0;i<9;i++){
+ const stripe=new THREE.Mesh(
+  new THREE.PlaneGeometry(FIELD_W,FIELD_L/9),
+  mat(i%2?0x278c3a:0x238136)
+ );
+ stripe.rotation.x=-Math.PI/2;
+ stripe.position.set(0,.012,-FIELD_L/2+i*FIELD_L/9+.5);
+ scene.add(stripe);
+}
+function fieldLine(x,z,w,d){
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),white);
+ o.rotation.x=-Math.PI/2;o.position.set(x,.025,z);scene.add(o);
+}
+fieldLine(0,0,FIELD_W,.12);
+fieldLine(0,-HALF_L,FIELD_W,.12);
+fieldLine(0,HALF_L,FIELD_W,.12);
+fieldLine(-HALF_W,0,.12,FIELD_L);
+fieldLine(HALF_W,0,.12,FIELD_L);
+const circle=new THREE.Mesh(new THREE.RingGeometry(2.9,3,48),white);
+circle.rotation.x=-Math.PI/2;circle.position.y=.03;scene.add(circle);
 
-</body>
-</html>
+// Kotak penalti
+for(const z of [-15,15]){
+ fieldLine(0,z,10,.1);
+ fieldLine(-5,z+Math.sign(z)*2,.1,4);
+ fieldLine(5,z+Math.sign(z)*2,.1,4);
+}
+
+// =====================================================
+// GAWANG DAN JARING
+// =====================================================
+function makeGoal(z){
+ const g=new THREE.Group();scene.add(g);g.position.z=z;
+ box(g,.16,2.4,.16,white,-3,1.2,0);
+ box(g,.16,2.4,.16,white,3,1.2,0);
+ box(g,6.15,.16,.16,white,0,2.4,0);
+ const net=new THREE.Mesh(
+  new THREE.BoxGeometry(6,2.2,1.5),
+  new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.28})
+ );
+ net.position.set(0,1.1,z<0?-.7:.7);g.add(net);
+}
+makeGoal(-HALF_L);makeGoal(HALF_L);
+
+// =====================================================
+// MODEL PEMAIN
+// =====================================================
+function createPlayer(shirtColor,shortColor){
+ const root=new THREE.Group();
+ const body=new THREE.Group();root.add(body);
+ const shirt=mat(shirtColor),shorts=mat(shortColor);
+ box(body,.82,.95,.44,shirt,0,1.62,0);
+ box(body,.84,.3,.46,shorts,0,1.02,0);
+ sphere(body,.33,skin,0,2.42,0);
+ sphere(body,.34,hair,0,2.64,-.02);
+ for(const x of [-.12,.12]){
+  sphere(body,.04,white,x,2.46,.28);
+  sphere(body,.02,black,x,2.46,.32);
+  box(body,.11,.03,.03,hair,x,2.55,.28);
+ }
+ sphere(body,.04,skin,0,2.36,.32);
+ box(body,.15,.02,.02,black,0,2.27,.3);
+ sphere(body,.065,skin,-.33,2.42,0);
+ sphere(body,.065,skin,.33,2.42,0);
+
+ const legs=[],arms=[];
+ for(const s of [-1,1]){
+  const leg=new THREE.Group();
+  leg.position.set(s*.21,1,0);body.add(leg);
+  cylinder(leg,.13,.11,.68,shorts,0,-.3,0);
+  box(leg,.22,.14,.4,black,0,-.66,.1);
+  legs.push(leg);
+
+  const arm=new THREE.Group();
+  arm.position.set(s*.48,1.98,0);body.add(arm);
+  cylinder(arm,.1,.085,.6,skin,0,-.3,0);
+  sphere(arm,.1,skin,0,-.62,0);
+  arms.push(arm);
+ }
+ // Tanda lingkaran pemain yang dikendalikan
+ const marker=new THREE.Mesh(
+  new THREE.RingGeometry(.48,.56,32),
+  new THREE.MeshBasicMaterial({color:0xffff00,side:THREE.DoubleSide})
+ );
+ marker.rotation.x=-Math.PI/2;marker.position.y=.035;root.add(marker);
+
+ // Tanda minta bola
+ const request=new THREE.Group();
+ sphere(request,.14,mat(0xffff00),0,3.25,0);
+ box(request,.045,.25,.045,black,0,3.25,.1);
+ request.visible=false;root.add(request);
+
+ return {
+  root,body,legs,arms,marker,request,
+  status:"menjaga",team:"",speed:3.1,
+  cooldown:0
+ };
+}
+
+const faris=createPlayer(0x0755c9,0x082d69);
+faris.team="blue";faris.status="menjaga";
+scene.add(faris.root);
+faris.root.position.set(0,0,10);
+
+const bluePlayers=[faris];
+const redPlayers=[];
+const blueSpots=[[-6,5],[6,3],[-5,-3],[5,-5]];
+blueSpots.forEach(pos=>{
+ const p=createPlayer(0x0755c9,0x082d69);
+ p.team="blue";p.status="menjaga";
+ p.root.position.set(pos[0],0,pos[1]);
+ scene.add(p.root);bluePlayers.push(p);
+});
+const redSpots=[[-6,-7],[6,-7],[-5,2],[5,3],[0,-11]];
+redSpots.forEach(pos=>{
+ const p=createPlayer(0xd71920,0x650b13);
+ p.team="red";p.status="menjaga";
+ p.root.position.set(pos[0],0,pos[1]);
+ scene.add(p.root);redPlayers.push(p);
+});
+
+const referee=createPlayer(0xffd400,0x111111);
+referee.status="diam";
+scene.add(referee.root);
+referee.root.position.set(-2,0,0);
+
+// Kiper
+const keeperBlue=createPlayer(0x20bb55,0x164b2a);
+const keeperRed=createPlayer(0xff8c00,0x6b3100);
+scene.add(keeperBlue.root,keeperRed.root);
+keeperBlue.root.position.set(0,0,16);
+keeperRed.root.position.set(0,0,-16);
+keeperBlue.status=keeperRed.status="menjaga";
+
+// =====================================================
+// BOLA - SATU PEMILIK SAHAJA
+// =====================================================
+const ball=new THREE.Group();scene.add(ball);
+const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),white);
+ballMesh.castShadow=true;ball.add(ballMesh);
+for(let i=0;i<5;i++){
+ const patch=new THREE.Mesh(new THREE.CircleGeometry(.12,5),black);
+ patch.position.set(Math.cos(i*1.256)*.27,Math.sin(i*1.256)*.27,.2);
+ ballMesh.add(patch);
+}
+ball.position.set(0,.35,8);
+
+// SATU-SATUNYA VARIABEL PEMILIK BOLA
+let owner=null;
+const velocity=new THREE.Vector3();
+let scoreBlue=0,scoreRed=0;
+let matchTime=MATCH_TIME;
+let playing=true,celebration=0,restartWait=0;
+let kickCooldown=0;
+let stamina=100;
+let selected=faris;
+let passTarget=null;
+let requestPlayer=null;
+
+// =====================================================
+// UI
+// =====================================================
+const scoreText=document.getElementById("score");
+const timerText=document.getElementById("timer");
+const statusText=document.getElementById("status");
+const staminaBar=document.getElementById("stamina");
+const requestLabel=document.getElementById("requestLabel");
+const overlay=document.getElementById("overlay");
+
+function updateScore(){
+ scoreText.textContent=`LENOVO FARIS ⚽ ${scoreBlue} - ${scoreRed}`;
+}
+function say(message){
+ statusText.textContent=message;
+}
+function updateTimer(){
+ const m=Math.floor(matchTime/60);
+ const s=Math.floor(matchTime%60);
+ timerText.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function finishMatch(){
+ playing=false;
+ owner=null;
+ document.getElementById("resultScore").textContent=
+ `${scoreBlue} - ${scoreRed}`;
+ document.getElementById("resultTitle").textContent=
+ scoreBlue>scoreRed?"KAMU MENANG!":scoreBlue<scoreRed?"KAMU KALAH!":"PERTANDINGAN SERI!";
+ overlay.style.display="flex";
+}
+
+// =====================================================
+// JOYSTICK
+// =====================================================
+let joyX=0,joyY=0,pointer=null;
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+function resetJoystick(){
+ pointer=null;joyX=0;joyY=0;
+ stick.style.transform="translate(0px,0px)";
+}
+function moveJoystick(e){
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const max=32,len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max;}
+ joyX=x/max;joyY=y/max;
+ if(Math.hypot(joyX,joyY)<.16)joyX=joyY=0;
+ stick.style.transform=`translate(${x}px,${y}px)`;
+}
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();pointer=e.pointerId;
+ joystick.setPointerCapture(pointer);moveJoystick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===pointer)moveJoystick(e);
+});
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+joystick.addEventListener("lostpointercapture",resetJoystick);
+
+let sprintHeld=false;
+document.getElementById("sprint").addEventListener("pointerdown",e=>{
+ e.preventDefault();sprintHeld=true;
+});
+["pointerup","pointercancel","pointerleave"].forEach(event=>{
+ document.getElementById("sprint").addEventListener(event,()=>sprintHeld=false);
+});
+
+// =====================================================
+// GERAKAN DAN PEMISAHAN PEMAIN
+// =====================================================
+function forward(p){
+ return new THREE.Vector3(Math.sin(p.root.rotation.y),0,Math.cos(p.root.rotation.y));
+}
+function clampPlayer(p){
+ p.root.position.x=clamp(p.root.position.x,-11,11);
+ p.root.position.z=clamp(p.root.position.z,-17,17);
+}
+function moveToward(p,target,speed,dt){
+ const dx=target.x-p.root.position.x;
+ const dz=target.z-p.root.position.z;
+ const d=Math.hypot(dx,dz);
+ if(d<.08)return false;
+ const step=Math.min(d,speed*dt);
+ p.root.position.x+=dx/d*step;
+ p.root.position.z+=dz/d*step;
+ p.root.rotation.y=Math.atan2(dx,dz);
+ clampPlayer(p);
+ return true;
+}
+function separatePlayers(){
+ const all=[...bluePlayers,...redPlayers];
+ for(let i=0;i<all.length;i++){
+  for(let j=i+1;j<all.length;j++){
+   const a=all[i],b=all[j];
+   const dx=b.root.position.x-a.root.position.x;
+   const dz=b.root.position.z-a.root.position.z;
+   const d=Math.hypot(dx,dz);
+   const min=0.85;
+   if(d>0.001&&d<min){
+    const push=(min-d)*.5;
+    a.root.position.x-=dx/d*push;
+    a.root.position.z-=dz/d*push;
+    b.root.position.x+=dx/d*push;
+    b.root.position.z+=dz/d*push;
+    clampPlayer(a);clampPlayer(b);
+   }
+  }
+ }
+}
+function animatePlayer(p,moving,t){
+ const swing=moving?Math.sin(t*9)*.55:0;
+ p.legs[0].rotation.x=swing;
+ p.legs[1].rotation.x=-swing;
+ p.arms[0].rotation.x=-swing*.5;
+ p.arms[1].rotation.x=swing*.5;
+}
+
+// =====================================================
+// PEMILIK BOLA DAN TENDANGAN
+// =====================================================
+function setOwner(p){
+ owner=p;
+ [...bluePlayers,...redPlayers].forEach(q=>{
+  q.status=q===p?"membawa bola":"menjaga";
+ });
+ if(p)p.status="membawa bola";
+}
+function ballNearPlayer(p){
+ const f=forward(p);
+ ball.position.copy(p.root.position).addScaledVector(f,1.05);
+ ball.position.y=.35;
+}
+function resetKickoff(){
+ owner=null;
+ velocity.set(0,0,0);
+ ball.position.set(0,.35,0);
+ bluePlayers.forEach((p,i)=>{
+  p.root.position.set(blueSpots[i][0],0,blueSpots[i][1]);
+  p.status="menjaga";
+ });
+ redPlayers.forEach((p,i)=>{
+  p.root.position.set(redSpots[i][0],0,redSpots[i][1]);
+  p.status="menjaga";
+ });
+ faris.root.position.set(0,0,10);
+ selected=faris;
+ updateSelected();
+}
+function kick(power,target){
+ if(!playing||restartWait>0||kickCooldown>0)return;
+ if(owner!==selected)return;
+ let dir;
+ if(target){
+  dir=new THREE.Vector3(
+   target.root.position.x-selected.root.position.x,
+   0,
+   target.root.position.z-selected.root.position.z
+  ).normalize();
+ }else dir=forward(selected);
+ setOwner(null);
+ velocity.copy(dir).multiplyScalar(power);
+ velocity.y=power*.18;
+ kickCooldown=.35;
+ say(target?"Operan ke rekan tim!":"Tendangan!");
+}
+function closestRequester(){
+ let best=null,bestD=Infinity;
+ bluePlayers.forEach(p=>{
+  if(p===selected)return;
+  if(p.status==="meminta bola"){
+   const d=distance(selected.root.position,p.root.position);
+   if(d<bestD){bestD=d;best=p;}
+  }
+ });
+ return best;
+}
+function doPass(){
+ if(owner!==selected)return;
+ const target=closestRequester();
+ if(target)kick(10,target);
+ else{
+  let best=null,bestD=Infinity;
+  bluePlayers.forEach(p=>{
+   if(p===selected)return;
+   const d=distance(selected.root.position,p.root.position);
+   if(d<bestD){bestD=d;best=p;}
+  });
+  if(best)kick(9,best);
+  else kick(9,null);
+ }
+}
+document.getElementById("pass").addEventListener("pointerdown",e=>{
+ e.preventDefault();doPass();
+});
+document.getElementById("shoot").addEventListener("pointerdown",e=>{
+ e.preventDefault();kick(17,null);
+});
+
+// =====================================================
+// GANTI PEMAIN
+// =====================================================
+function updateSelected(){
+ bluePlayers.forEach(p=>p.marker.visible=p===selected);
+}
+function changePlayer(){
+ if(!playing)return;
+ let best=selected,bestD=Infinity;
+ bluePlayers.forEach(p=>{
+  const d=distance(p.root.position,ball.position);
+  if(d<bestD){bestD=d;best=p;}
+ });
+ selected=best;
+ updateSelected();
+ say("Mengendalikan pemain baru!");
+}
+document.getElementById("change").addEventListener("pointerdown",e=>{
+ e.preventDefault();changePlayer();
+});
+updateSelected();
+
+// =====================================================
+// TACKLE
+// =====================================================
+document.getElementById("tackle").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ if(!playing||!owner||owner.team!=="red")return;
+ const d=distance(selected.root.position,owner.root.position);
+ if(d<2.15){
+  setOwner(selected);
+  kickCooldown=.7;
+  say("BERHASIL MEREBUT BOLA!");
+ }else{
+  say("Dekati lawan untuk melakukan tackle!");
+ }
+});
+
+// =====================================================
+// AI TEMAN SATU TIM
+// =====================================================
+function nearestOpponent(p){
+ let best=null,bestD=Infinity;
+ redPlayers.forEach(q=>{
+  const d=distance(p.root.position,q.root.position);
+  if(d<bestD){best=q;bestD=d;}
+ });
+ return best;
+}
+function blueAI(dt,t){
+ const attacking=owner&&owner.team==="blue";
+ bluePlayers.forEach((p,i)=>{
+  if(p===selected)return;
+  if(p===owner)return;
+
+  // Formasi menyebar, tidak semua mengejar bola
+  const side=i%2===0?-1:1;
+  let target={
+   x:side*(3.5+(i%3)),
+   z:attacking?-7-i*1.2:4+i*.8
+  };
+
+  if(owner&&owner.team==="red"){
+   // Satu pemain terdekat menekan pemegang bola
+   const nearest=bluePlayers.slice().sort((a,b)=>
+    distance(a.root.position,owner.root.position)-
+    distance(b.root.position,owner.root.position)
+   )[0];
+   if(p===nearest){
+    target={x:owner.root.position.x,z:owner.root.position.z};
+    p.status="mengejar";
+   }else p.status="menjaga";
+  }else if(attacking){
+   p.status="menjaga";
+   // Teman berlari ke ruang kosong di depan
+   target.z=-7-i*1.4;
+   target.x=side*(3+i*.5);
+  }else{
+   p.status="menjaga";
+  }
+
+  // Pemain kosong meminta bola
+  const openSpace=nearestOpponent(p);
+  if(attacking&&p!==owner&&openSpace&&
+     distance(p.root.position,openSpace.root.position)>3.2&&i===1){
+   p.status="meminta bola";
+   p.request.visible=true;
+   requestLabel.textContent="TEMAN MEMINTA BOLA: SINI!";
+   target={x:side*6,z:-8};
+  }else{
+   p.request.visible=false;
+  }
+
